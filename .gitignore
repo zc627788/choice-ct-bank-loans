@@ -1,0 +1,8 @@
+*.exe
+*.pdb
+*.log
+*.zip
+导出结果/
+.vs/
+bin/
+obj/
