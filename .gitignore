@@ -2,7 +2,11 @@
 *.pdb
 *.log
 *.zip
+__pycache__/
+*.pyc
 导出结果/
+授信银行明细_导出结果/
+Choice银行信息爬取/
 .vs/
 bin/
 obj/

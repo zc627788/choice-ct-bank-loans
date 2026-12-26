@@ -89,3 +89,20 @@ ChoiceBatchExport.exe --only 江西,山东,山西,湖北,广东,广西,海南,�
 # 4. 校验已生成的 Excel 记录数
 ChoiceBatchExport.exe --verify "银行借款_江西省交通投资集团有限责任公司.xlsx"
 ```
+
+---
+
+## 四、Python 扩展脚本（授信银行明细 & 自定义企业名单三表批抓）
+
+除上述 C# 版（城投银行借款导出）外，[src/](src/) 目录现已整合两套零第三方依赖（仅用 Python 标准库）的扩展脚本：
+
+1. **[src/export_credit_bank_detail.py](src/export_credit_bank_detail.py)** — 全国城投企业 **授信银行明细** 批量导出
+   - 对接接口 `RPT_BOND_CREDITBANK_DETAIL`，按省区批量导出各城投平台分报告期、分授信银行的授信额度、已使用/未使用额度及银行类型明细。
+2. **[src/export_from_csv.py](src/export_from_csv.py)** — 按自定义企业名单（CSV）批量导出 **银行借款 + 银行授信汇总 + 授信银行明细** 三组数据
+   - **主辅双通道主体匹配**：优先使用 `RPT_CUSTOM_ENT_ORG_INFO`（自动兼容全角/半角括号），未命中时自动回落至 Choice 企业检索接口 `/enterprise/api/dropdown`（按**统一社会信用代码**精确找回已更名主体及全角字符主体）与 `RPT_BOND_CREDIT_SCALE_USAGE` 历史名称匹配，实测 4,546 家企业名单匹配率达 **99.98%**。
+   - **三表并发与断点续传**：多线程并发拉取 `RPT_BOND_BORBANK`、`RPT_BOND_CREDIT_SCALE_USAGE`、`RPT_BOND_CREDITBANK_DETAIL`，自动校验返回行数与接口声明 `count` 一致，并输出逐家索引汇总表 `_公司汇总与匹配结果.csv`。
+
+```powershell
+# 示例：按企业名单 CSV 批量导出三组数据（需本机已登录 Choice 金融终端）
+python src/export_from_csv.py --csv "企业名单.csv" --out "导出结果目录" --workers 6
+```
